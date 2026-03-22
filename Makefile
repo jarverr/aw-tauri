@@ -6,10 +6,10 @@ endif
 OS := $(shell uname -s)
 
 build: prebuild
-	npm run tauri build
+	bun run tauri build
 
 dev: prebuild
-	npm run tauri dev
+	bun run tauri dev
 
 %/.git:
 	git submodule update --init --recursive

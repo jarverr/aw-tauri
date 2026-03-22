@@ -43,6 +43,7 @@ use std::{env, fs, thread};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, SubmenuBuilder};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
+use crate::modules_dl::has_essential_modules;
 use crate::{get_app_handle, get_config, get_tray_id, HANDLE_CONDVAR};
 use std::io::{BufRead, BufReader};
 use tauri_plugin_notification::NotificationExt;
@@ -165,6 +166,16 @@ fn update_tray_menu(
         .expect("failed to create open menu item");
     let quit = MenuItem::with_id(app, "quit", "Quit ActivityWatch", true, None::<&str>)
         .expect("failed to create quit menu item");
+
+    if !has_essential_modules(modules_discovered.keys().cloned().collect()) {
+        println!("essential modules: ");
+        // todo!()
+        thread::spawn(|| {
+            tauri::async_runtime::block_on(async {
+                crate::modules_dl::download_modules().await.unwrap();
+            });
+        });
+    }
 
     let mut modules_submenu_builder = SubmenuBuilder::new(app, "Modules");
     for (module, running) in modules_running.iter() {

@@ -17,6 +17,7 @@ use tauri_plugin_opener::OpenerExt;
 mod dirs;
 mod logging;
 mod manager;
+mod modules_dl;
 
 /// CLI arguments passed from main()
 #[derive(Debug, Default)]
@@ -436,6 +437,7 @@ pub fn run() {
     }
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
